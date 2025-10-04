@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>French Flashcards App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+      min-height: 100vh;
+      margin: 0; padding: 0;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    h1 {
+      color: #fff;
+      margin-top: 20px;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+    }
+
+    #flashcard {
+      width: 360px; height: 230px;
+      margin: 30px auto; padding: 30px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.4s;
+    }
+    #flashcard:hover { transform: scale(1.05); }
+
+    .controls {
+      margin: 15px;
+    }
+
+    button {
+      margin: 8px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #ff7eb3;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    button:hover {
+      background: #ff4d88;
+      transform: scale(1.05);
+    }
+
+    select {
+      margin: 15px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    #quizArea {
+      display: none;
+      background: rgba(255,255,255,0.9);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      max-width: 420px;
+      margin: 20px auto;
+    }
+
+    .quiz-option {
+      display: block;
+      margin: 10px auto;
+      padding: 10px;
+      background: #a6c1ee;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .quiz-option:hover {
+      transform: scale(1.05);
+      background: #5a87d4;
+    }
+  </style>
+</head>
+<body>
+  <h1>🇫🇷 French Flashcards</h1>
+
+  <select id="categorySelect"></select>
+  
+  <div id="flashcard">Click to Flip</div>
+  
+  <div class="controls">
+    <button onclick="nextCard()">Next</button>
+    <button onclick="shuffleDeck()">Shuffle</button>
+    <button onclick="markAsLearned()">Mark as Learned</button>
+    <button onclick="startQuiz()">Quiz Mode</button>
+  </div>
+
+  <div id="quizArea">
+    <h2 id="quizQuestion">Quiz Question</h2>
+    <div id="quizOptions"></div>
+    <button onclick="exitQuiz()">Exit Quiz</button>
+  </div>
+
+  <script>
+    const flashcards = {
+      "Apparence Physique": [
+        { french: "les vêtements de marque", english: "designer clothes" },
+        { french: "l'acceptation", english: "acceptance" },
+        { french: "l'apparence à un groupe", english: "group appearance" },
+        { french: "la chirurgie esthétique", english: "cosmetic surgery" },
+        { french: "la confiance en soi", english: "self-confidence" },
+        { french: "la mode", english: "fashion" },
+        { french: "la discrimination", english: "discrimination" },
+        { french: "un fléau", english: "a scourge" },
+        { french: "le style", english: "style" },
+        { french: "la pression des pairs", english: "peer pressure" },
+        { french: "le sentiment d'appartenance", english: "sense of belonging" },
+        { french: "accepter les différences", english: "to accept differences" },
+        { french: "affirmer / définir sa personnalité", english: "to assert/define oneself" },
+        { french: "avoir des mauvais goûts", english: "to have bad taste" },
+        { french: "être à la mode", english: "to be in fashion" },
+        { french: "influencer", english: "to influence" },
+        { french: "faire la mode", english: "to set fashion" },
+        { french: "s'habiller", english: "to dress" },
+        { french: "discuter de style", english: "to discuss style" },
+        { french: "se sentir bien", english: "to feel good" }
+      ],
+      "Moi, Ma Famille et Mes Amis": [
+        { french: "l'amitié", english: "friendship" },
+        { french: "la famille / la situation familiale", english: "family / marital status" },
+        { french: "la personnalité / le caractère", english: "personality / character" },
+        { french: "les caractéristiques physiques", english: "physical characteristics" },
+        { french: "les centres d'intérêt", english: "interests" },
+        { french: "les générations", english: "generations" },
+        { french: "les relations familiales", english: "family relations" },
+        { french: "les amis", english: "friends" },
+        { french: "mes origines", english: "my origins" },
+        { french: "un arbre généalogique", english: "a family tree" },
+        { french: "un enfant unique", english: "only child" },
+        { french: "la famille d'accueil", english: "foster family" },
+        { french: "une famille monoparentale", english: "single-parent family" },
+        { french: "un beau-parent", english: "step-parent" },
+        { french: "un influenceur", english: "influencer" },
+        { french: "adorer / aimer", english: "to love / to like" },
+        { french: "s'informer", english: "to inform oneself" },
+        { french: "changer de mode", english: "to change one's way" },
+        { french: "détester", english: "to hate" },
+        { french: "fréquenter des amis", english: "to hang out with friends" },
+        { french: "intégrer", english: "to integrate" },
+        { french: "ressembler à", english: "to resemble" },
+        { french: "se sentir d'amitié avec", english: "to feel friendship with" },
+        { french: "se confier à", english: "to confide in" },
+        { french: "tomber amoureux", english: "to fall in love" }
+      ],
+      "Nourriture et Boissons": [
+        { french: "avec modération", english: "in moderation" },
+        { french: "des aliments gras, sucrés", english: "fatty, sweet foods" },
+        { french: "les habitudes alimentaires", english: "eating habits" },
+        { french: "les produits locaux", english: "local products" },
+        { french: "l'équilibre", english: "balance" },
+        { french: "l'alimentation", english: "diet" },
+        { french: "la façon de manger", english: "way of eating" },
+        { french: "la malbouffe", english: "junk food" },
+        { french: "la restauration rapide", english: "fast food" },
+        { french: "les gaspillages alimentaires", english: "food waste" },
+        { french: "les féculents", english: "carbohydrates" },
+        { french: "les minéraux", english: "minerals" },
+        { french: "les produits laitiers", english: "dairy products" },
+        { french: "les protéines", english: "proteins" },
+        { french: "une consommation excessive", english: "excessive consumption" },
+        { french: "un régime végétalien / végétarien", english: "vegan / vegetarian diet" },
+        { french: "avoir une carence en", english: "to have a deficiency in" },
+        { french: "boire / s'hydrater", english: "to drink / to hydrate" },
+        { french: "manger équilibré", english: "to eat balanced" },
+        { french: "limiter / réduire", english: "to limit / to reduce" },
+        { french: "manger mieux/miam", english: "to eat better/yummy" },
+        { french: "préparer", english: "to prepare" },
+        { french: "se nourrir", english: "to nourish oneself" },
+        { french: "suivre un régime", english: "to follow a diet" }
+      ],
+      "Fêtes et Célébrations": [
+        { french: "des cadeaux", english: "gifts" },
+        { french: "la coutume / des rites", english: "customs / rites" },
+        { french: "les frais d'artifice", english: "fireworks" },
+        { french: "des valeurs", english: "values" },
+        { french: "les hôtes", english: "hosts" },
+        { french: "la Chandeleur", english: "Candlemas" },
+        { french: "la Fête de la Musique", english: "World Music Day" },
+        { french: "la Saint-Valentin", english: "Valentine's Day" },
+        { french: "Noël", english: "Christmas" },
+        { french: "la fête", english: "party" },
+        { french: "un carnaval", english: "a carnival" },
+        { french: "un anniversaire", english: "a birthday" },
+        { french: "une cérémonie", english: "ceremony" },
+        { french: "une légende / un mythe", english: "a legend / a myth" },
+        { french: "assister à", english: "to attend" },
+        { french: "faire la fête", english: "to party" },
+        { french: "fêter / célébrer", english: "to celebrate" },
+        { french: "inviter", english: "to invite" },
+        { french: "offrir", english: "to offer" },
+        { french: "s'amuser", english: "to have fun" },
+        { french: "réveillonner", english: "to celebrate on New Year's Eve" },
+        { french: "parader", english: "to parade" },
+        { french: "se réjouir", english: "to rejoice" },
+        { french: "souhaiter", english: "to wish" }
+      ]
+    };
+
+    let currentCategory = "Apparence Physique";
+    let deck = [...flashcards[currentCategory]];
+    let index = 0;
+    let showingFrench = true;
+
+    const card = document.getElementById("flashcard");
+    const categorySelect = document.getElementById("categorySelect");
+    const quizArea = document.getElementById("quizArea");
+    const quizQuestion = document.getElementById("quizQuestion");
+    const quizOptions = document.getElementById("quizOptions");
+
+    // Load categories
+    Object.keys(flashcards).forEach(cat => {
+      const opt = document.createElement("option");
+      opt.value = cat; opt.textContent = cat;
+      categorySelect.appendChild(opt);
+    });
+
+    categorySelect.addEventListener("change", e => {
+      currentCategory = e.target.value;
+      deck = [...flashcards[currentCategory]];
+      index = 0; showingFrench = true;
+      showCard();
+    });
+
+    card.addEventListener("click", flipCard);
+
+    function showCard() {
+      if(deck.length === 0) {
+        card.textContent = "All learned!";
+        return;
+      }
+      const word = deck[index];
+      card.textContent = showingFrench ? word.french : word.english;
+    }
+
+    function flipCard() {
+      showingFrench = !showingFrench;
+      showCard();
+    }
+
+    function nextCard() {
+      if(deck.length === 0) return;
+      index = (index + 1) % deck.length;
+      showingFrench = true;
+      showCard();
+    }
+
+    function shuffleDeck() {
+      deck.sort(() => Math.random() - 0.5);
+      index = 0;
+      showCard();
+    }
+
+    function markAsLearned() {
+      deck.splice(index, 1);
+      if (index >= deck.length) index = 0;
+      showCard();
+    }
+
+    // QUIZ MODE
+    function startQuiz() {
+      quizArea.style.display = "block";
+      document.querySelector(".controls").style.display = "none";
+      card.style.display = "none";
+      loadQuizQuestion();
+    }
+
+    function exitQuiz() {
+      quizArea.style.display = "none";
+      document.querySelector(".controls").style.display = "block";
+      card.style.display = "flex";
+      showCard();
+    }
+
+    function loadQuizQuestion() {
+      const allCards = flashcards[currentCategory];
+      const q = allCards[Math.floor(Math.random() * allCards.length)];
+      quizQuestion.textContent = `What does "${q.french}" mean?`;
+
+      // Get 3 wrong answers
+      let options = [q.english];
+      while(options.length < 4) {
+        const rand = allCards[Math.floor(Math.random() * allCards.length)].english;
+        if(!options.includes(rand)) options.push(rand);
+      }
+      options.sort(() => Math.random() - 0.5);
+
+      quizOptions.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("div");
+        btn.className = "quiz-option";
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if(opt === q.english) {
+            btn.style.background = "#4CAF50"; // green
+          } else {
+            btn.style.background = "#f44336"; // red
+          }
+          setTimeout(loadQuizQuestion, 1000);
+        };
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    // Init
+    showCard();
+  </script>
+</body>
+</html>
